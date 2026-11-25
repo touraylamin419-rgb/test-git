@@ -1,0 +1,6 @@
+Datos de la empresa de mantenimiento, para dejarla entrar en la VPN (tarea 4.4)
+
+  Su clave pública:     MaL0sKMfkOHPTlGrBklilHWYAAH/cDCDCzCGrUZ11RM=
+  Su IP en la VPN:      10.88.0.3
+
+Su wg0.conf (el de esta carpeta) ya está hecho: lo que falta es en el cortafuegos.

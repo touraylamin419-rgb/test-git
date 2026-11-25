@@ -1,0 +1,17 @@
+Datos para completar wg0.conf (la casa del encargado)
+
+  Clave privada de la casa:      gDaY5ZnKRROUdzIa2gqbaB0x6pC7yAWngdUGYJr/uk8=
+  Clave pública del cortafuegos: YMYk5JbT3DDGhK38hroBKDYRXSuCbBwcTdtB3dvw0BI=
+
+  IP de la casa en la VPN: 10.88.0.2 (red de la VPN 10.88.0.0/24)
+  IP pública del taller: 198.18.10.254 · puerto 51820
+
+[Interface]
+Address = 10.88.0.1/24
+ListenPort = 51820
+PrivateKey = gDaY5ZnKRROUdzIa2gqbaB0x6pC7yAWngdUGYJr/uk8=
+
+# La casa del encargado
+[Peer]
+PublicKey = YMYk5JbT3DDGhK38hroBKDYRXSuCbBwcTdtB3dvw0BI=
+AllowedIPs = 10.88.0.2/32

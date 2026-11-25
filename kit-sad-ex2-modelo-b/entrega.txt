@@ -1,0 +1,16 @@
+Modelo:        B
+Alumno/a:      momodou
+Empaquetado:   25/11/2026 21:05:49
+Internet:      no
+Equipo:        INF1-29
+
+Registro (.registro/registro.txt):
+  Internet activado:           0 veces (al empezar: )
+  Texto de golpe (pegado):     0 veces
+  Registro parado y reanudado: 0 veces
+  Abiertos fuera del examen:   1 ficheros
+  Memorias USB o discos:       0 veces
+  Otros contenedores arrancados: 0 veces
+  Ficheros que no venían en el kit: 0
+  Vigilante de ficheros:       ⚠️ NO ARRANCÓ
+  Copias de los ficheros:      10

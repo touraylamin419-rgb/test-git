@@ -1,0 +1,91 @@
+# Examen Parcial 2 de SAD · Modelo B · Talleres Marea. Se maneja con ./lab.sh (./lab.sh ayuda).
+#
+#   la calle 198.18.10.0/24        DMZ 10.50.20.0/24      LAN 10.50.10.0/24
+#   cliente .50 · encargado .70     citas .10              recepcion .5 · facturas .30
+#              \__________ firewall .254 (wan · dmz · lan) + VPN wg0 10.88.0.1 __________/
+#
+# Lo que editas: firewall/nftables.conf, firewall/wireguard/wg0.conf, remoto/wireguard/wg0.conf, ids/local.rules y ssh/bastionado.conf
+name: sad-ex2b
+
+x-maquina: &maquina
+  build: ./imagen
+  image: sad-ex2:1
+  cap_add: [NET_ADMIN, NET_RAW]
+  tty: true
+  stdin_open: true
+
+services:
+  firewall:
+    <<: *maquina
+    container_name: sad-ex2b-firewall
+    hostname: firewall
+    environment: { ROL: firewall, CALLE: "198.18.10", DMZ: "10.50.20", LAN: "10.50.10" }
+    sysctls:
+      net.ipv4.ip_forward: 1
+    volumes:
+      - ./firewall:/lab        # carpetas enteras (no ficheros sueltos: los editores los sustituyen y Docker no lo ve)
+      - ./ids:/ids
+    networks:
+      calle: { ipv4_address: 198.18.10.254 }
+      dmz: { ipv4_address: 10.50.20.254 }
+      lan: { ipv4_address: 10.50.10.254 }
+
+  citas:
+    <<: *maquina
+    container_name: sad-ex2b-citas
+    hostname: citas
+    environment: { ROL: web, NOMBRE: "Citas Talleres Marea", PUERTA: 10.50.20.254, USUARIO: taller, CLAVE_ROOT: marea2026 }
+    volumes:
+      - ./ssh:/etc/ssh/sshd_config.d
+    networks: { dmz: { ipv4_address: 10.50.20.10 } }
+    depends_on: [firewall]
+
+  recepcion:
+    <<: *maquina
+    container_name: sad-ex2b-recepcion
+    hostname: recepcion
+    environment: { ROL: servicio, NOMBRE: "PC de recepcion", PUERTOS: "80 22", PUERTA: 10.50.10.254, LLAVE: "1" }
+    networks: { lan: { ipv4_address: 10.50.10.5 } }
+    depends_on: [firewall]
+
+  facturas:
+    <<: *maquina
+    container_name: sad-ex2b-facturas
+    hostname: facturas
+    environment: { ROL: servicio, NOMBRE: "Facturas Talleres Marea", PUERTOS: "8443", PUERTA: 10.50.10.254 }
+    networks: { lan: { ipv4_address: 10.50.10.30 } }
+    depends_on: [firewall]
+
+  cliente:
+    <<: *maquina
+    container_name: sad-ex2b-cliente
+    hostname: cliente
+    environment: { ROL: servicio, NOMBRE: "Servidor de la calle", PUERTOS: "80 443" }
+    networks: { calle: { ipv4_address: 198.18.10.50 } }
+
+  encargado:
+    <<: *maquina
+    container_name: sad-ex2b-encargado
+    hostname: encargado
+    environment: { ROL: remoto }
+    sysctls:
+      net.ipv4.conf.all.src_valid_mark: 1
+    volumes:
+      - ./remoto:/lab
+    networks: { calle: { ipv4_address: 198.18.10.70 } }
+
+  mantenimiento:
+    <<: *maquina
+    container_name: sad-ex2b-mantenimiento
+    hostname: mantenimiento
+    environment: { ROL: remoto }
+    sysctls:
+      net.ipv4.conf.all.src_valid_mark: 1
+    volumes:
+      - ./mantenimiento:/lab
+    networks: { calle: { ipv4_address: 198.18.10.71 } }
+
+networks:
+  calle: { ipam: { config: [{ subnet: 198.18.10.0/24, gateway: 198.18.10.1 }] } }
+  dmz: { internal: true, ipam: { config: [{ subnet: 10.50.20.0/24, gateway: 10.50.20.1 }] } }
+  lan: { internal: true, ipam: { config: [{ subnet: 10.50.10.0/24, gateway: 10.50.10.1 }] } }

@@ -1,0 +1,14 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Reglas de Suricata · Talleres Marea
+#  Compruebas la sintaxis con:  ./lab.sh reglas
+#  HOME_NET = la IP pública y las redes internas (198.18.10.254, 10.50.20.0/24 y 10.50.10.0/24)
+# ════════════════════════════════════════════════════════════════════════════
+
+# 👀 Alguien hace ping al taller
+alert icmp any any -> $HOME_NET any (msg:"Ping a la empresa"; itype:8; sid:1000001; rev:1;)
+
+# ✍️ 5.1 · Avisa si en la URL de una petición web (http.uri) aparece /admin. sid:1000002
+
+# ✍️ 5.3 · Fuerza bruta de SSH: avisa cuando una MISMA IP lleve 6 intentos de conexión al puerto 22 de
+#         el taller ($HOME_NET) en 30 segundos. Con menos, no avisa. sid:1000003
+alert tcp any any -> 198.51.100.254 22 (msg:"SSH Brute Force Attempt"; flags:S; threshold: type threshold, track by_src, count 10, seconds 60; sid:1000002; rev:1;)

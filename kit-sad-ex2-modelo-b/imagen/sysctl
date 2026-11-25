@@ -1,0 +1,8 @@
+#!/bin/sh
+# En Docker /proc/sys es de solo lectura. wg-quick, con AllowedIPs = 0.0.0.0/0, pone src_valid_mark=1, que ya viene
+# puesto desde compose.yaml: si lo que se pide ya está así, no es un error.
+/usr/sbin/sysctl "$@" 2>/dev/null && exit 0
+for a in "$@"; do
+  case "$a" in *=*) [ "$(/usr/sbin/sysctl -n "${a%%=*}")" = "${a#*=}" ] || exit 1; hay=1 ;; esac
+done
+[ -n "${hay:-}" ]
